@@ -35,9 +35,9 @@
 
 | 路径 | 标记 | 说明 |
 | --- | --- | --- |
-| `~/Library/Developer/Xcode/DerivedData/<项目-hash>` | ✅ 用到再建 | 只删超过门槛未改动、没有 xcodebuild 在用的项目目录 |
-| 模拟器设备 `~/Library/Developer/CoreSimulator/Devices` | ⚠️ | `xcrun simctl delete unavailable` 随时可做；其余按 UUID 删（门槛和条件见 [清理边界](cleanup-boundaries.md)）。用户明确说“模拟器都不要了”时，可 `xcrun simctl shutdown all && xcrun simctl delete all`。删完检查项目里是否记录了 UDID（如 `udid.txt`、脚本、记忆文件），一并标为过期 |
-| 模拟器运行时 `xcrun simctl runtime list` | ⚠️ 重下载 | 只删没有设备使用、用户确认不再测试的 beta/旧版本：`xcrun simctl runtime delete <id>` |
+| `~/Library/Developer/Xcode/DerivedData/<项目-hash>` | ✅ 用到再建 | 只审计已核实可重建且无活动使用的具体构建子目录；保留 `info.plist`、`XCBuildData` / `.xcbuilddata`、`Logs` 和结果包，不整删项目 DerivedData |
+| 模拟器设备 `~/Library/Developer/CoreSimulator/Devices` | ⚠️ | 仅按已核实的 UUID 删除，门槛和保留条件见 [清理边界](cleanup-boundaries.md)。不自动执行 `delete unavailable`、`shutdown all` 或 `delete all`。删完检查项目里是否记录了 UDID（如 `udid.txt`、脚本、记忆文件），一并标为过期 |
+| 模拟器运行时 `xcrun simctl runtime list` | ⚠️ 重下载 | 默认保留；仅用户单独点名移除、没有设备使用且确认不再测试时，才考虑 beta/旧版本：`xcrun simctl runtime delete <id>` |
 | 多个 Xcode（`/Applications/Xcode*.app`） | ⚠️ 重下载 | 先 `xcode-select -p` 和 `xcodebuild -version` 看在用哪个，`mdls -name kMDItemLastUsedDate` 看最后使用时间。删 /Applications 下的应用要 sudo：生成命令让用户自己跑，先 `sudo xcode-select -s` 切到保留的那个 |
 | `iOS DeviceSupport` 旧版本 | ⚠️ | 只删用户已不再连接的旧系统版本 |
 | `~/Library/Developer/CoreDevice/DeviceFS` | 🚫 | 真机的挂载投影，不是缓存 |
@@ -90,15 +90,15 @@
 
 ## 包管理器与构建工具
 
-- npm `npm cache clean --force`；pnpm `pnpm store prune`；yarn `yarn cache clean`；pip `pip cache purge`；uv `uv cache clean`；Homebrew `brew cleanup --prune=all`；Go `go clean -cache`；CocoaPods `pod cache clean --all`。都是 ✅ 重下载，且工具会自己判断，优先用它们，不直接删目录。
+- 先查本机版本、帮助、配置与候选范围，优先工具提供的只读检查和保守回收；例如 `npm cache verify`、`pnpm store status`、Homebrew dry-run。只在已核实可重下载且无活动安装时处理具体缓存，不强制清空、不扩大到依赖、插件或离线唯一副本。
 - `node_modules`、`.venv`、`Pods`、SwiftPM `SourcePackages`：🚫（默认）。只有用户点名某个闲置项目时才清。
 - 各项目的 `build/`、`dist/`、`.next/`、`target/`：✅ 用到再建，前提是被 git 忽略、最新文件超过门槛、没有构建进程在跑。
 - 发布暂存目录（如 `web/.deploy-staging`、`.vercel/output`）：git 忽略、超过门槛、发布流程会重新生成时 ✅。
 
 ## Mole（系统和应用的通用垃圾）
 
-- 非交互运行：`mo clean < /dev/null`。stdin 不是终端时 Mole 跳过需要 sudo 的系统缓存，只清用户级，不会卡在密码提示。
-- 加超时：`timeout 600 mo clean < /dev/null`。它可能卡在扫描 `~/Movies` 等受隐私保护的目录（macOS 权限弹窗）或“应用缓存”一步，超时后 `pkill -f "mole/.*/clean.sh"`，已完成的部分有效。
+- 先用本机支持的 `mo clean --dry-run`、`mo purge --dry-run` 或只读包装器预览。只有原生执行能严格限定为已审核准确路径时才执行；混合整组保持原样，按入口说明逐路径处理。
+- 扫描超时或权限不足时记录覆盖限制，不据此认定目录无用，也不使用宽泛 `pkill` 停止其他任务。MangoDisk 可作补充只读来源，见 [MangoDisk 用法](mangodisk.md)。
 - 日志在 `~/Library/Logs/mole/operations.log`，汇报时可引用实际删除项。
 
 ## 🚫 一律不碰

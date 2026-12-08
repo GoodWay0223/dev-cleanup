@@ -1,4 +1,4 @@
 interface:
   display_name: "开发电脑安全清理"
-  short_description: "清理智能体旧工作树、Xcode/模拟器、Android、Godot/Unity/Blender 缓存和测试截图，保留源码和未推送工作"
-  default_prompt: "使用 $dev-cleanup 检查本机开发缓存、旧工作树和旧测试产物，只清理确认无用的内容，保留不确定项。"
+  short_description: "以 Mole 为主、MangoDisk 补查开发缓存，保留源码，按授权核验旧工作树"
+  default_prompt: "使用 $dev-cleanup 检查本机开发缓存和旧测试产物，只清理确认无用的内容；工作树和分支仅在我明确要求时处理。"

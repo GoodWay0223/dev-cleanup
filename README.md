@@ -2,6 +2,8 @@
 
 给 AI 智能体（Claude Code、Codex 等）用的磁盘清理 Skill。以 [Mole](https://github.com/tw93/Mole) 做通用清理，补充开发场景的判定规则、缓存地图和只读辅助脚本。**macOS 为主，同时支持 Windows**。
 
+Mole 为主要工具，MangoDisk 可补充只读盘点；所有候选都要核验用途、Git 和使用状态，并在删除前冻结、复核准确路径。
+
 覆盖：
 
 - 多个 AI 会话留下的 git 工作树和本地分支（游戏项目每个 2–3 GB，最容易把磁盘占满）
@@ -49,13 +51,13 @@ git clone https://github.com/GoodWay0223/dev-cleanup.git ~/.claude/skills/dev-cl
 
 Codex 中可写 `$dev-cleanup`，Claude Code 中可写 `/dev-cleanup` 或直接用自然语言描述。
 
-Mole 未安装时，这个请求不会自动授权安装。可明确补充“先安装 Mole”。官方安装、版本差异和可用选项见 [Mole 与平台用法](references/mole-platforms.md)。
+Mole 未安装时，这个请求不会自动授权安装。可明确补充“先安装 Mole”。MangoDisk 可选，用 CLI 补查应用与开发工具缓存，用桌面端查看目录占用；扫描结果仍需按准确路径审核。官方安装、版本差异和可用选项见 [Mole 与平台用法](references/mole-platforms.md) 和 [MangoDisk 用法](references/mangodisk.md)。
 
 ## 默认边界
 
 | 类别 | 默认规则 |
 | --- | --- |
-| 智能体工作树/分支 | 没人在用、闲置 24 小时以上、无未提交改动、无手写未跟踪文件、提交已在远端或 PR 已合并 |
+| 智能体工作树/分支 | 普通缓存清理默认保留；用户明确要求处理时，再逐项核验闲置、占用、未提交工作与远端保留状态 |
 | 引擎导入缓存 | Godot `.godot`、Unity `Library` 等，只对闲置工作树/项目清，代码保留 |
 | 构建/索引缓存 | 证明可由现存源码重建、未被 Git 跟踪、目录全部忽略、没有活动使用 |
 | iOS 模拟器 | 仅 Mac；可靠最后使用时间超过 72 小时、已关机且没有独有待保留资料 |
